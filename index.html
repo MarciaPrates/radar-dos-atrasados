@@ -152,30 +152,136 @@ b[1].toLowerCase()===nome.toLowerCase())+1;
 }
 
 async function carregar(id){
+
 const box=document.getElementById(id+"top1");
-box.innerHTML="⏳ Consultando O Radar...";
+
+box.innerHTML="⏳ Atualizando dados do Radar...";
 
 try{
+
 const resposta=await fetch("/api/radar?loteria="+id);
-if(!resposta.ok)throw Error("Erro HTTP "+resposta.status);
+
+if(!resposta.ok)
+throw Error("Erro HTTP "+resposta.status);
+
 const dados=await resposta.json();
-if(!dados.sucesso)throw Error(dados.erro||"Falha na consulta");
 
-const doc=new DOMParser().parseFromString(dados.html,"text/html");
-const texto=doc.body.innerText;
+if(!dados.sucesso)
+throw Error(dados.erro||"Falha na consulta");
 
-const encontrados=[];
-const regex=/\d+\s+\d+\s+([A-Za-zÀ-ÿ]+)\s+(\d{1,2})\s+0d\s+sem sair do 1º ao 5º.*?(\d+)\s+(?:muito atrasado|atrasado|atenção|recente)/gi;
+const doc=new DOMParser().parseFromString(
+dados.html,"text/html"
+);
+
+let texto=doc.body.innerText.replace(/\s+/g," ");
+
+const bichosEncontrados=[];
+
+const regex=/\d+\.\s+\d+\s+([A-Za-zÀ-ÿ]+)\s+(\d{1,2})\s+\d+d\s+sem sair do 1º ao 5º.*?(\d+)\s+(muito atrasado|atrasado|atenção|recente)/gi;
 
 let m;
+
 while((m=regex.exec(texto))!==null){
-let g=grupo(m[1]);
-if(g){
-encontrados.push({
-g,nome:m[1],dias:Number(m[3])
+
+let animal=m[1];
+let grupo=Number(m[2]);
+let dias=Number(m[3]);
+
+if(grupo>=1&&grupo<=25){
+
+bichosEncontrados.push({
+animal,
+grupo,
+dias,
+emoji:bichos[grupo-1][0]
 });
+
 }
+
 }
+
+if(!bichosEncontrados.length){
+
+throw Error("Não consegui interpretar o ranking.");
+
+}
+
+bichosEncontrados.sort((a,b)=>b.dias-a.dias);
+
+const top=bichosEncontrados.slice(0,3);
+
+box.innerHTML=top.map((a,i)=>`
+
+<div class="animal">
+
+<span>
+${i+1}º ${a.emoji} ${a.animal}
+<br>
+<small>Grupo ${String(a.grupo).padStart(2,"0")}</small>
+</span>
+
+<strong>${a.dias} dias</strong>
+
+</div>
+
+`).join("");
+
+const linhas=[];
+
+for(let n=1;n<=5;n++){
+
+const animais=bichosEncontrados.filter(
+a=>Math.ceil(a.grupo/5)===n
+);
+
+linhas.push({
+
+numero:n,
+
+dias:animais.length?
+Math.max(...animais.map(a=>a.dias)):0
+
+});
+
+}
+
+linhas.sort((a,b)=>b.dias-a.dias);
+
+document.getElementById(id+"linhas").innerHTML=`
+
+<table>
+
+<tr>
+<th>Posição</th>
+<th>Linha</th>
+<th>Atraso</th>
+</tr>
+
+${linhas.map((l,i)=>`
+
+<tr>
+<td>${i+1}º</td>
+<td>L${l.numero}</td>
+<td>${l.dias} dias</td>
+</tr>
+
+`).join("")}
+
+</table>
+
+`;
+
+document.getElementById(id+"hora").innerText=
+"Última atualização: "+
+new Date().toLocaleString("pt-BR");
+
+}catch(erro){
+
+box.innerHTML="⚠️ "+erro.message;
+
+}
+
+ }
 
 if(!encontrados.length){
 throw Error("Não foi possível interpretar o ranking recebido.");
