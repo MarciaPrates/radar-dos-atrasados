@@ -1,392 +1,619 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>Radar dos Atrasados</title>
+
 <style>
-*{box-sizing:border-box}
+
+*{
+box-sizing:border-box;
+}
+
 body{
- margin:0;padding:12px;
- background:#101827;color:white;
- font-family:Arial,sans-serif
+margin:0;
+padding:12px;
+background:#101827;
+color:white;
+font-family:Arial,sans-serif;
 }
+
 header{
- background:#1c3044;padding:20px;
- border-radius:15px;text-align:center
+background:#1c3044;
+padding:22px 12px;
+border-radius:16px;
+text-align:center;
+margin-bottom:16px;
 }
-header h2{color:#55d6a0;margin:0}
-header p{font-size:12px;color:#b8c6d9}
-.tabs{display:flex;gap:6px;margin:15px 0}
+
+header h1{
+font-size:23px;
+color:#55d6a0;
+margin:0;
+}
+
+header p{
+font-size:13px;
+color:#bdcbdc;
+}
+
+.tabs{
+display:flex;
+gap:7px;
+margin-bottom:16px;
+}
+
 .tabs button{
- flex:1;padding:13px 3px;border:0;
- border-radius:9px;background:#26374d;
- color:white;font-weight:bold
+flex:1;
+padding:14px 3px;
+border:0;
+border-radius:10px;
+background:#26374d;
+color:white;
+font-weight:bold;
+font-size:13px;
 }
-.tabs button.active{background:#20a879}
+
+.tabs button.active{
+background:#20a879;
+}
+
+.section{
+display:none;
+}
+
+.section.active{
+display:block;
+}
+
 .card{
- background:#1c3044;padding:14px;
- border-radius:12px;margin-bottom:13px
+background:#1c3044;
+padding:16px;
+border-radius:15px;
+margin-bottom:14px;
 }
-h3{font-size:16px;color:#55d6a0}
+
+.card h2{
+font-size:16px;
+color:#55d6a0;
+margin:0 0 15px;
+}
+
 .animal{
- display:flex;justify-content:space-between;
- padding:11px;margin:6px 0;
- background:#293e55;border-radius:8px;
- font-size:13px
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:13px;
+margin:7px 0;
+background:#293e55;
+border-radius:10px;
 }
-.animal strong{color:#ffd166}
-table{width:100%;border-collapse:collapse;font-size:12px}
-td,th{padding:10px 5px;text-align:left;
- border-bottom:1px solid #40536a}
-th{color:#55d6a0}
-.section{display:none}
-.section.active{display:block}
-button{cursor:pointer}
+
+.animal strong{
+color:#ffd166;
+}
+
+.animal small{
+color:#b8c6d9;
+}
+
+.posicao{
+font-size:18px;
+margin-right:5px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+font-size:13px;
+}
+
+td,th{
+padding:11px 5px;
+text-align:left;
+border-bottom:1px solid #40536a;
+}
+
+th{
+color:#55d6a0;
+}
+
+.status{
+font-size:13px;
+color:#ffd166;
+line-height:1.6;
+}
+
+.ok{
+color:#55d6a0;
+}
+
+.erro{
+color:#ff8585;
+}
+
+.small{
+font-size:11px;
+color:#aabbd0;
+line-height:1.5;
+}
+
 .action{
- width:100%;padding:12px;border:0;
- border-radius:8px;background:#20a879;
- color:white;font-weight:bold
+width:100%;
+padding:14px;
+border:0;
+border-radius:9px;
+background:#20a879;
+color:white;
+font-weight:bold;
+font-size:14px;
 }
-.status{font-size:12px;color:#ffd166}
-.small{font-size:11px;color:#aabbd0}
+
+.action:active{
+opacity:.7;
+}
+
+.linha{
+display:flex;
+justify-content:space-between;
+padding:11px;
+background:#293e55;
+border-radius:8px;
+margin:6px 0;
+font-size:13px;
+}
+
+footer{
+text-align:center;
+font-size:11px;
+color:#8193a9;
+padding:15px;
+}
+
 </style>
 </head>
+
 <body>
 
 <header>
-<h2>🐾 RADAR DOS ATRASADOS</h2>
-<p>Ranking atualizado dos animais e linhas</p>
-<div class="small">Fonte: O Radar do Bicho</div>
+
+<h1>🐾 RADAR DOS ATRASADOS</h1>
+
+<p>Ranking dos animais e linhas</p>
+
+<div class="small">
+Fonte: O Radar do Bicho
+</div>
+
 </header>
 
 <div class="tabs">
-<button class="active" onclick="abrir('rio',this)">🇧🇷 RIO</button>
-<button onclick="abrir('look',this)">🔎 LOOK</button>
-<button onclick="abrir('nacional',this)">🏆 NACIONAL</button>
+
+<button class="active"
+onclick="abrir('rio',this)">
+🇧🇷 RIO
+</button>
+
+<button
+onclick="abrir('look',this)">
+🔎 LOOK
+</button>
+
+<button
+onclick="abrir('nacional',this)">
+🏆 NACIONAL
+</button>
+
 </div>
 
 <div id="rio" class="section active"></div>
+
 <div id="look" class="section"></div>
+
 <div id="nacional" class="section"></div>
 
+<footer>
+RADAR DOS ATRASADOS<br>
+Atualização automática a cada 60 segundos.
+</footer>
+
 <script>
+
 const bichos=[
-["🦤","Avestruz"],["🦅","Águia"],
-["🫏","Burro"],["🦋","Borboleta"],
-["🐕","Cachorro"],["🐐","Cabra"],
-["🐑","Carneiro"],["🐪","Camelo"],
-["🐍","Cobra"],["🐇","Coelho"],
-["🐎","Cavalo"],["🐘","Elefante"],
-["🐓","Galo"],["🐈","Gato"],
-["🐊","Jacaré"],["🦁","Leão"],
-["🐒","Macaco"],["🐖","Porco"],
-["🦚","Pavão"],["🦃","Peru"],
-["🐂","Touro"],["🐅","Tigre"],
-["🐻","Urso"],["🦌","Veado"],
+
+["🦤","Avestruz"],
+["🦅","Águia"],
+["🫏","Burro"],
+["🦋","Borboleta"],
+["🐕","Cachorro"],
+["🐐","Cabra"],
+["🐑","Carneiro"],
+["🐪","Camelo"],
+["🐍","Cobra"],
+["🐇","Coelho"],
+["🐎","Cavalo"],
+["🐘","Elefante"],
+["🐓","Galo"],
+["🐈","Gato"],
+["🐊","Jacaré"],
+["🦁","Leão"],
+["🐒","Macaco"],
+["🐖","Porco"],
+["🦚","Pavão"],
+["🦃","Peru"],
+["🐂","Touro"],
+["🐅","Tigre"],
+["🐻","Urso"],
+["🦌","Veado"],
 ["🐄","Vaca"]
+
 ];
 
 const loterias={
-rio:"PT Rio",
+rio:"Rio de Janeiro",
 look:"Look Goiás",
 nacional:"Nacional"
 };
 
-function montar(){
+const cache={};
+
+function grupoAnimal(nome){
+
+return bichos.findIndex(
+b=>b[1].toLowerCase()===nome.toLowerCase()
+)+1;
+
+}
+
+function linhaGrupo(grupo){
+
+return Math.ceil(grupo/5);
+
+}
+
+function montarPainel(){
+
 Object.keys(loterias).forEach(id=>{
+
 document.getElementById(id).innerHTML=`
+
 <div class="card">
-<h3>🥇 1º PRÊMIO — TOP 3 ATRASADOS</h3>
+
+<h2>🥇 1º PRÊMIO — TOP 3 ATRASADOS</h2>
+
 <div id="${id}top1" class="status">
-Aguardando conexão...
+⏳ Aguardando consulta...
 </div>
+
 </div>
 
 <div class="card">
-<h3>🥈 2º PRÊMIO — TOP 3 ATRASADOS</h3>
+
+<h2>🥈 2º PRÊMIO — TOP 3 ATRASADOS</h2>
+
 <div id="${id}top2" class="status">
-Aguardando histórico específico do segundo prêmio.
+
+⚠️ Aguardando uma fonte histórica específica
+do segundo prêmio.
+
 </div>
+
 </div>
 
 <div class="card">
-<h3>📊 RANKING DAS LINHAS</h3>
+
+<h2>📊 RANKING DAS LINHAS</h2>
+
 <div id="${id}linhas" class="status">
-Aguardando dados...
+
+Aguardando os dados completos dos 25 animais.
+
 </div>
+
 </div>
 
 <div class="card">
-<h3>🐾 TABELA DOS 25 ANIMAIS</h3>
+
+<h2>🐾 TABELA DOS 25 ANIMAIS</h2>
+
 <table>
-<tr><th>Grupo</th><th>Animal</th><th>Linha</th></tr>
+
+<tr>
+<th>Grupo</th>
+<th>Animal</th>
+<th>Linha</th>
+</tr>
+
 ${bichos.map((b,i)=>`
+
 <tr>
 <td>${String(i+1).padStart(2,"0")}</td>
 <td>${b[0]} ${b[1]}</td>
-<td>L${Math.ceil((i+1)/5)}</td>
-</tr>`).join("")}
-</table>
-</div>
-
-<div class="card">
-<button class="action" onclick="carregar('${id}')">
-🔄 ATUALIZAR AGORA
-</button>
-<p id="${id}hora" class="small"></p>
-</div>`;
-});
-}
-
-function abrir(id,btn){
-document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
-document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
-document.getElementById(id).classList.add("active");
-btn.classList.add("active");
-}
-
-function grupo(nome){
-return bichos.findIndex(b=>
-b[1].toLowerCase()===nome.toLowerCase())+1;
-}
-
-async function carregar(id){
-
-const box=document.getElementById(id+"top1");
-
-box.innerHTML="⏳ Atualizando dados do Radar...";
-
-try{
-
-const resposta=await fetch("/api/radar?loteria="+id);
-
-if(!resposta.ok)
-throw Error("Erro HTTP "+resposta.status);
-
-const dados=await resposta.json();
-
-if(!dados.sucesso)
-throw Error(dados.erro||"Falha na consulta");
-
-const doc=new DOMParser().parseFromString(
-dados.html,"text/html"
-);
-
-let texto=doc.body.innerText.replace(/\s+/g," ");
-
-const bichosEncontrados=[];
-
-const regex=/\d+\.\s+\d+\s+([A-Za-zÀ-ÿ]+)\s+(\d{1,2})\s+\d+d\s+sem sair do 1º ao 5º.*?(\d+)\s+(muito atrasado|atrasado|atenção|recente)/gi;
-
-let m;
-
-while((m=regex.exec(texto))!==null){
-
-let animal=m[1];
-let grupo=Number(m[2]);
-let dias=Number(m[3]);
-
-if(grupo>=1&&grupo<=25){
-
-bichosEncontrados.push({
-animal,
-grupo,
-dias,
-emoji:bichos[grupo-1][0]
-});
-
-}
-
-}
-
-if(!bichosEncontrados.length){
-
-throw Error("Não consegui interpretar o ranking.");
-
-}
-
-bichosEncontrados.sort((a,b)=>b.dias-a.dias);
-
-const top=bichosEncontrados.slice(0,3);
-
-box.innerHTML=top.map((a,i)=>`
-
-<div class="animal">
-
-<span>
-${i+1}º ${a.emoji} ${a.animal}
-<br>
-<small>Grupo ${String(a.grupo).padStart(2,"0")}</small>
-</span>
-
-<strong>${a.dias} dias</strong>
-
-</div>
-
-`).join("");
-
-const linhas=[];
-
-for(let n=1;n<=5;n++){
-
-const animais=bichosEncontrados.filter(
-a=>Math.ceil(a.grupo/5)===n
-);
-
-linhas.push({
-
-numero:n,
-
-dias:animais.length?
-
- async function carregar(id){
-
-const box=document.getElementById(id+"top1");
-
-box.innerHTML="⏳ Consultando Radar...";
-
-try{
-
-const resposta=await fetch("/api/radar?loteria="+id);
-
-if(!resposta.ok) throw Error("Erro na conexão");
-
-const dados=await resposta.json();
-
-if(!dados.sucesso) throw Error(dados.erro);
-
-const doc=new DOMParser().parseFromString(
-dados.html,"text/html"
-);
-
-const texto=doc.body.innerText.replace(/\s+/g," ");
-
-const animais=[];
-
-// Formato verdadeiro do Radar:
-// Hoje: Touro, 23 dias sem sair na cabeça.
-// Depois Elefante (18) e Camelo (10).
-
-const padrao=/Hoje:\s*([A-Za-zÀ-ÿ]+),\s*(\d+)\s*dias?\s*sem sair na cabeça\.\s*Depois\s+([A-Za-zÀ-ÿ]+)\s*\((\d+)\)\s*e\s+([A-Za-zÀ-ÿ]+)\s*\((\d+)\)/i;
-
-const resultado=texto.match(padrao);
-
-if(!resultado){
-
-throw Error("Não encontrei o resumo dos atrasados.");
-
-}
-
-const nomes=[
-{nome:resultado[1],dias:Number(resultado[2])},
-{nome:resultado[3],dias:Number(resultado[4])},
-{nome:resultado[5],dias:Number(resultado[6])}
-];
-
-nomes.forEach(a=>{
-
-const g=bichos.findIndex(
-b=>b[1].toLowerCase()===a.nome.toLowerCase()
-)+1;
-
-if(g){
-
-animais.push({
-grupo:g,
-animal:a.nome,
-dias:a.dias,
-emoji:bichos[g-1][0]
-});
-
-}
-
-});
-
-if(animais.length!==3){
-
-throw Error("Não consegui identificar os três animais.");
-
-}
-
-box.innerHTML=animais.map((a,i)=>`
-
-<div class="animal">
-<span>
-${i+1}º ${a.emoji} ${a.animal}
-<br>
-<small>Grupo ${String(a.grupo).padStart(2,"0")}</small>
-</span>
-<strong>${a.dias} dias</strong>
-</div>
-
-`).join("");
-
-const linhas=[];
-
-for(let n=1;n<=5;n++){
-
-const encontrados=animais.filter(
-a=>Math.ceil(a.grupo/5)===n
-);
-
-linhas.push({
-numero:n,
-dias:encontrados.length?
-Math.max(...encontrados.map(a=>a.dias)):null
-});
-
-}
-
-linhas.sort((a,b)=>
-(b.dias??-1)-(a.dias??-1)
-);
-
-document.getElementById(id+"linhas").innerHTML=`
-
-<table>
-<tr>
-<th>Posição</th>
-<th>Linha</th>
-<th>Atraso</th>
-</tr>
-
-${linhas.map((l,i)=>`
-
-<tr>
-<td>${i+1}º</td>
-<td>L${l.numero}</td>
-<td>${l.dias===null?"Sem dado":l.dias+" dias"}</td>
+<td>L${linhaGrupo(i+1)}</td>
 </tr>
 
 `).join("")}
 
 </table>
 
-<p class="small">
-Linhas calculadas somente com os três animais do resumo.
+</div>
+
+<div class="card">
+
+<button class="action"
+onclick="carregar('${id}')">
+
+🔄 ATUALIZAR ${loterias[id].toUpperCase()}
+
+</button>
+
+<p id="${id}hora" class="small">
+Ainda não atualizado.
 </p>
+
+</div>
+
 `;
 
-document.getElementById(id+"hora").innerText=
-"Atualizado: "+new Date().toLocaleString("pt-BR");
+});
+
+}
+
+// Extrai os três animais do resumo verdadeiro
+// encontrado no HTML do Radar.
+
+function interpretarRadar(html){
+
+const doc=new DOMParser().parseFromString(
+html,"text/html"
+);
+
+let fontes=[];
+
+// Primeiro procura a descrição da página.
+
+const metas=doc.querySelectorAll(
+'meta[name="description"],meta[property="og:description"]'
+);
+
+metas.forEach(meta=>{
+if(meta.content){
+fontes.push(meta.content);
+}
+});
+
+// Depois procura o título e o texto visível.
+
+if(doc.title){
+fontes.push(doc.title);
+}
+
+fontes.push(doc.body.innerText);
+
+const texto=fontes.join(" ").replace(/\s+/g," ");
+
+const regex=/Hoje:\s*([A-Za-zÀ-ÿ]+),\s*(\d+)\s*dias?\s*sem sair na cabeça\.\s*Depois\s+([A-Za-zÀ-ÿ]+)\s*(\d+)\s*e\s+([A-Za-zÀ-ÿ]+)\s*(\d+)/i;
+
+const resultado=texto.match(regex);
+
+if(!resultado){
+
+return null;
+
+}
+
+const nomes=[
+
+{
+nome:resultado[1],
+dias:Number(resultado[2])
+},
+
+{
+nome:resultado[3],
+dias:Number(resultado[4])
+},
+
+{
+nome:resultado[5],
+dias:Number(resultado[6])
+}
+
+];
+
+const animais=[];
+
+nomes.forEach(item=>{
+
+const grupo=grupoAnimal(item.nome);
+
+if(grupo){
+
+animais.push({
+
+nome:item.nome,
+grupo:grupo,
+dias:item.dias,
+emoji:bichos[grupo-1][0],
+linha:linhaGrupo(grupo)
+
+});
+
+}
+
+});
+
+return animais.length===3?animais:null;
+
+}
+
+// Mostra o TOP 3.
+
+function mostrarTop(id,animais){
+
+document.getElementById(id+"top1").innerHTML=
+
+animais.map((a,i)=>`
+
+<div class="animal">
+
+<span>
+
+<span class="posicao">
+${["🥇","🥈","🥉"][i]}
+</span>
+
+${a.emoji} ${a.nome}
+
+<br>
+
+<small>
+Grupo ${String(a.grupo).padStart(2,"0")}
+· Linha L${a.linha}
+</small>
+
+</span>
+
+<strong>
+${a.dias} dias
+</strong>
+
+</div>
+
+`).join("");
+
+}
+
+// Ranking parcial das linhas.
+// Não representa os 25 animais completos.
+
+function mostrarLinhas(id,animais){
+
+const linhas=[];
+
+for(let n=1;n<=5;n++){
+
+const encontrados=animais.filter(
+a=>a.linha===n
+);
+
+linhas.push({
+
+numero:n,
+
+atraso:encontrados.length?
+Math.max(...encontrados.map(a=>a.dias)):
+null
+
+});
+
+}
+
+linhas.sort((a,b)=>
+(b.atraso??-1)-(a.atraso??-1)
+);
+
+document.getElementById(id+"linhas").innerHTML=`
+
+<p class="small">
+Linhas associadas aos três animais do TOP 3.
+O ranking completo depende dos atrasos dos 25 grupos.
+</p>
+
+${linhas.map((l,i)=>`
+
+<div class="linha">
+
+<span>
+${i+1}º lugar — L${l.numero}
+</span>
+
+<strong>
+${l.atraso===null?
+"Sem informação":
+l.atraso+" dias"}
+</strong>
+
+</div>
+
+`).join("")}
+
+`;
+
+}
+
+// Consulta a API do Vercel.
+
+async function carregar(id){
+
+const box=document.getElementById(id+"top1");
+
+box.innerHTML="⏳ Consultando O Radar do Bicho...";
+
+try{
+
+const resposta=await fetch(
+"/api/radar?loteria="+id+"&t="+Date.now()
+);
+
+if(!resposta.ok){
+
+throw new Error(
+"Erro HTTP "+resposta.status
+);
+
+}
+
+const dados=await resposta.json();
+
+if(!dados.sucesso){
+
+throw new Error(
+dados.erro||"Erro na consulta."
+);
+
+}
+
+const animais=interpretarRadar(dados.html);
+
+if(!animais){
+
+throw new Error(
+"O Radar respondeu, mas o resumo dos três animais não foi localizado."
+);
+
+}
+
+cache[id]=animais;
+
+mostrarTop(id,animais);
+
+mostrarLinhas(id,animais);
+
+document.getElementById(id+"hora").innerHTML=
+
+'<span class="ok">● Conexão realizada com sucesso</span><br>'+
+"Última atualização: "+
+new Date().toLocaleString("pt-BR");
 
 }catch(erro){
 
-box.innerHTML="⚠️ "+erro.message;
+box.innerHTML=
+
+'<span class="erro">⚠️ '+erro.message+'</span>';
+
+document.getElementById(id+"hora").innerText=
+"Não foi possível atualizar.";
 
 }
 
 }
 
-montar();
+// Abas.
 
-Object.keys(loterias).forEach(id=>carregar(id));
+function abrir(id,botao){
 
-setInterval(()=>{
-const id=document.querySelector(".section.active").id;
-carregar(id);
-},60000);
-</script>
-</body>
-</html>
+document.query
