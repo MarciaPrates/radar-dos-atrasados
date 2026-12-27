@@ -239,18 +239,112 @@ linhas.push({
 numero:n,
 
 dias:animais.length?
-Math.max(...animais.map(a=>a.dias)):0
 
+ async function carregar(id){
+
+const box=document.getElementById(id+"top1");
+
+box.innerHTML="⏳ Consultando Radar...";
+
+try{
+
+const resposta=await fetch("/api/radar?loteria="+id);
+
+if(!resposta.ok) throw Error("Erro na conexão");
+
+const dados=await resposta.json();
+
+if(!dados.sucesso) throw Error(dados.erro);
+
+const doc=new DOMParser().parseFromString(
+dados.html,"text/html"
+);
+
+const texto=doc.body.innerText.replace(/\s+/g," ");
+
+const animais=[];
+
+// Formato verdadeiro do Radar:
+// Hoje: Touro, 23 dias sem sair na cabeça.
+// Depois Elefante (18) e Camelo (10).
+
+const padrao=/Hoje:\s*([A-Za-zÀ-ÿ]+),\s*(\d+)\s*dias?\s*sem sair na cabeça\.\s*Depois\s+([A-Za-zÀ-ÿ]+)\s*\((\d+)\)\s*e\s+([A-Za-zÀ-ÿ]+)\s*\((\d+)\)/i;
+
+const resultado=texto.match(padrao);
+
+if(!resultado){
+
+throw Error("Não encontrei o resumo dos atrasados.");
+
+}
+
+const nomes=[
+{nome:resultado[1],dias:Number(resultado[2])},
+{nome:resultado[3],dias:Number(resultado[4])},
+{nome:resultado[5],dias:Number(resultado[6])}
+];
+
+nomes.forEach(a=>{
+
+const g=bichos.findIndex(
+b=>b[1].toLowerCase()===a.nome.toLowerCase()
+)+1;
+
+if(g){
+
+animais.push({
+grupo:g,
+animal:a.nome,
+dias:a.dias,
+emoji:bichos[g-1][0]
 });
 
 }
 
-linhas.sort((a,b)=>b.dias-a.dias);
+});
+
+if(animais.length!==3){
+
+throw Error("Não consegui identificar os três animais.");
+
+}
+
+box.innerHTML=animais.map((a,i)=>`
+
+<div class="animal">
+<span>
+${i+1}º ${a.emoji} ${a.animal}
+<br>
+<small>Grupo ${String(a.grupo).padStart(2,"0")}</small>
+</span>
+<strong>${a.dias} dias</strong>
+</div>
+
+`).join("");
+
+const linhas=[];
+
+for(let n=1;n<=5;n++){
+
+const encontrados=animais.filter(
+a=>Math.ceil(a.grupo/5)===n
+);
+
+linhas.push({
+numero:n,
+dias:encontrados.length?
+Math.max(...encontrados.map(a=>a.dias)):null
+});
+
+}
+
+linhas.sort((a,b)=>
+(b.dias??-1)-(a.dias??-1)
+);
 
 document.getElementById(id+"linhas").innerHTML=`
 
 <table>
-
 <tr>
 <th>Posição</th>
 <th>Linha</th>
@@ -262,18 +356,20 @@ ${linhas.map((l,i)=>`
 <tr>
 <td>${i+1}º</td>
 <td>L${l.numero}</td>
-<td>${l.dias} dias</td>
+<td>${l.dias===null?"Sem dado":l.dias+" dias"}</td>
 </tr>
 
 `).join("")}
 
 </table>
 
+<p class="small">
+Linhas calculadas somente com os três animais do resumo.
+</p>
 `;
 
 document.getElementById(id+"hora").innerText=
-"Última atualização: "+
-new Date().toLocaleString("pt-BR");
+"Atualizado: "+new Date().toLocaleString("pt-BR");
 
 }catch(erro){
 
@@ -281,44 +377,6 @@ box.innerHTML="⚠️ "+erro.message;
 
 }
 
- }
-
-if(!encontrados.length){
-throw Error("Não foi possível interpretar o ranking recebido.");
-}
-
-encontrados.sort((a,b)=>b.dias-a.dias);
-
-box.innerHTML=encontrados.slice(0,3).map((a,i)=>`
-<div class="animal">
-<span>${i+1}º ${bichos[a.g-1][0]} ${a.nome}
-<br><small>Grupo ${String(a.g).padStart(2,"0")}</small></span>
-<strong>${a.dias} dias</strong>
-</div>`).join("");
-
-const linhas=[];
-for(let n=1;n<=5;n++){
-const itens=encontrados.filter(a=>Math.ceil(a.g/5)===n);
-linhas.push({
-n,
-dias:itens.length?Math.max(...itens.map(a=>a.dias)):0
-});
-}
-linhas.sort((a,b)=>b.dias-a.dias);
-
-document.getElementById(id+"linhas").innerHTML=`
-<table><tr><th>Posição</th><th>Linha</th><th>Atraso</th></tr>
-${linhas.map((l,i)=>`
-<tr><td>${i+1}º</td><td>L${l.n}</td><td>${l.dias} dias</td></tr>
-`).join("")}
-</table>`;
-
-document.getElementById(id+"hora").innerText=
-"Atualizado em "+new Date().toLocaleString("pt-BR");
-
-}catch(e){
-box.innerHTML="⚠️ "+e.message;
-}
 }
 
 montar();
